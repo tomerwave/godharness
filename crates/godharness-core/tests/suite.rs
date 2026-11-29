@@ -1,6 +1,6 @@
-use godharness_core::{build_graph, recommended_v1, recommended_v1_skills};
+use godharness_core::{build_graph, path_matches, recommended_v1, recommended_v1_skills};
 
-const RECOMMENDED_V1_STANDARD_COUNT: usize = 31;
+const RECOMMENDED_V1_STANDARD_COUNT: usize = 32;
 const RECOMMENDED_V1_SKILL_COUNT: usize = 31;
 
 #[test]
@@ -26,6 +26,7 @@ fn recommended_v1_ids_are_unchanged_by_the_registry_refactor() {
             "flaky-test-is-signal",
             "injection-parameterize",
             "interface-segregation",
+            "lean-schema",
             "leave-code-cleaner-than-you-found-it",
             "liskov-substitutability",
             "naming",
@@ -128,4 +129,28 @@ fn recommended_v1_skills_have_non_empty_name_and_description() {
             skill.id
         );
     }
+}
+
+#[test]
+fn lean_schema_matches_common_migration_and_schema_paths() {
+    let standards = recommended_v1().expect("every embedded document should parse");
+    let lean_schema = standards
+        .iter()
+        .find(|standard| standard.id == "lean-schema")
+        .expect("lean-schema should be in recommended@1");
+
+    let schema_paths = [
+        "db/migrations/0001_init.ts",
+        "services/api/src/db/schema.ts",
+        "prisma/schema.prisma",
+        "sql/create_tenants.sql",
+        "app/models/user.py",
+    ];
+    for path in schema_paths {
+        assert!(
+            path_matches(path, &lean_schema.paths),
+            "lean-schema should match {path}"
+        );
+    }
+    assert!(!path_matches("src/main.rs", &lean_schema.paths));
 }
