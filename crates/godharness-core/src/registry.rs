@@ -161,6 +161,11 @@ const STANDARDS: &[(&str, &str, &str)] = &[
         "standards/concise-communication.md",
         include_str!("../standards/concise-communication.md"),
     ),
+    (
+        "lean-schema",
+        "standards/lean-schema.md",
+        include_str!("../standards/lean-schema.md"),
+    ),
 ];
 
 static PARSED_STANDARDS: LazyLock<HashMap<&'static str, Result<Standard, StandardError>>> =
