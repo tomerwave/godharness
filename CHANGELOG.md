@@ -6,6 +6,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before `1.0`, a `0.x` release may
 change the CLI surface or configuration schema.
 
+## [0.1.9] - 2026-11-29
+
+### Added
+
+- `recommended@1` gained the `lean-schema` standard: database tables stay lean and general.
+  A table names the endpoint, job or screen that reads it, does not copy data another system
+  owns, and states its purpose where it is created; columns, JSON fields, derived values and
+  shared tables come first. Matches migration and schema paths. 32 standards total (was 31).
+
 ## [0.1.8] - 2026-08-29
 
 ### Added
