@@ -1,6 +1,6 @@
 ---
 name: review-against-standards
-description: Review a diff or pull request against the standards godharness resolves for the changed files and a list of review lenses, report findings as file:line, lens, why and fix, then apply fixes when asked.
+description: After the platform's own code review, review a diff against this project's lenses and the standards godharness resolves for the changed files; report file:line, lens, why and fix, then apply fixes when asked.
 keywords: [review this pr, review this diff, review my changes, review against standards]
 paths: []
 ---
@@ -9,26 +9,22 @@ paths: []
 
 ## When to use it
 
-When asked to review a diff, branch or pull request, your own or someone else's. This skill is
-the checklist the reviewer runs. `requesting-code-review` decides who reviews,
-`receiving-code-review` decides how to answer the findings, and `simplify` covers reuse and
-complexity; don't repeat their work here.
+When asked to review a diff, branch or pull request. This skill does not replace the platform's
+reviewer; it adds this project's lenses on top of it. `requesting-code-review` decides who
+reviews and `receiving-code-review` decides how to answer the findings.
 
 ## The playbook
 
-1. **Get the diff and the changed files.** `git diff <base>...HEAD` and
-   `git diff --name-only <base>...HEAD`, or `gh pr diff <number>` for a pull request.
-2. **Resolve the standards for those files.** Run
-   `godharness context --paths <changed files>`. It prints a JSON array of
-   `{id, path, rule, relates-to}`; read each `rule`, and open `path` when the rule alone is not
-   enough. These standards are mandatory review criteria, not suggestions.
-3. **Read the diff through every lens below**, plus the resolved standards. Read the code around
-   each change too: a duplicated list or a second config source is often outside the hunk.
-4. **Report findings**, one per problem, most important first:
-   `file:line — lens — why it matters — the fix`. Say "no findings" for a lens only if you
-   checked it. Don't report style a formatter or linter already enforces.
-5. **Apply fixes only when asked.** Fix in the order reported, run the project's checks after,
-   and say which findings you left and why.
+1. **Run the platform's own review first.** In Claude Code, `/code-review` then `/simplify`; in
+   Codex, the built-in `/review`. Keep their findings.
+2. **Resolve the standards for the changed files.** Run
+   `godharness context --paths $(git diff --name-only <base>...HEAD)` and read each `rule`.
+3. **Apply the lenses below and those standards** to the diff and the code around it. Add only
+   what the platform review missed.
+4. **Report** one finding per problem, most important first:
+   `file:line — lens — why it matters — the fix`.
+5. **Apply fixes only when asked**, in the order reported, then run the project's checks and say
+   which findings you left and why.
 
 ## Lenses
 
