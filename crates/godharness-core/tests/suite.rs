@@ -1,7 +1,48 @@
 use godharness_core::{build_graph, path_matches, recommended_v1, recommended_v1_skills};
 
-const RECOMMENDED_V1_STANDARD_COUNT: usize = 32;
+const RECOMMENDED_V1_STANDARD_COUNT: usize = 38;
 const RECOMMENDED_V1_SKILL_COUNT: usize = 31;
+
+const RECOMMENDED_V1_IDS: &[&str] = &[
+    "architecture-decisions",
+    "automate-everything",
+    "concise-communication",
+    "configuration-boundaries",
+    "dependency-direction",
+    "design-for-extension",
+    "dont-repeat-yourself",
+    "error-handling",
+    "flaky-test-is-signal",
+    "group-by-domain",
+    "injection-parameterize",
+    "interface-segregation",
+    "lean-schema",
+    "lean-scope",
+    "leave-code-cleaner-than-you-found-it",
+    "liskov-substitutability",
+    "naming",
+    "no-broken-windows",
+    "no-lint-exceptions",
+    "one-environment-per-build",
+    "one-place-to-register",
+    "pin-and-verify-dependencies",
+    "platform-behind-interface",
+    "prefer-existing-solutions",
+    "runtime-validation",
+    "secrets-and-security",
+    "server-side-authorization",
+    "simplify-before-done",
+    "single-level-of-abstraction",
+    "small-focused-units",
+    "small-reviewable-changes",
+    "structured-logging-over-printf",
+    "test-data-builders",
+    "test-independence",
+    "test-pyramid-shape",
+    "testing",
+    "ubiquitous-language",
+    "verify-through-real-path",
+];
 
 #[test]
 fn recommended_v1_ids_are_unchanged_by_the_registry_refactor() {
@@ -12,43 +53,7 @@ fn recommended_v1_ids_are_unchanged_by_the_registry_refactor() {
         .collect();
     ids.sort_unstable();
 
-    assert_eq!(
-        ids,
-        vec![
-            "architecture-decisions",
-            "automate-everything",
-            "concise-communication",
-            "configuration-boundaries",
-            "dependency-direction",
-            "design-for-extension",
-            "dont-repeat-yourself",
-            "error-handling",
-            "flaky-test-is-signal",
-            "injection-parameterize",
-            "interface-segregation",
-            "lean-schema",
-            "leave-code-cleaner-than-you-found-it",
-            "liskov-substitutability",
-            "naming",
-            "no-broken-windows",
-            "pin-and-verify-dependencies",
-            "prefer-existing-solutions",
-            "runtime-validation",
-            "secrets-and-security",
-            "server-side-authorization",
-            "simplify-before-done",
-            "single-level-of-abstraction",
-            "small-focused-units",
-            "small-reviewable-changes",
-            "structured-logging-over-printf",
-            "test-data-builders",
-            "test-independence",
-            "test-pyramid-shape",
-            "testing",
-            "ubiquitous-language",
-            "verify-through-real-path",
-        ]
-    );
+    assert_eq!(ids, RECOMMENDED_V1_IDS);
 }
 
 #[test]

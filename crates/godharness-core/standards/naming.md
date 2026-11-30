@@ -13,6 +13,10 @@ relates-to: [small-focused-units]
 A name must convey what it does, what it takes, and what it returns or produces. If a name
 needs a comment or a teammate's explanation to be understood, it is the wrong name.
 
+- Actions are verbs that say what happens: `enroll`, not `submit_enrollment`.
+- No vague words: `util`, `helper`, `manager`, `data`, `info`, `handle`, `process`.
+- No invented project jargon a newcomer couldn't guess; use the domain's own words.
+
 ## Why
 
 Precise names are the cheapest, most durable form of documentation: they never go stale because

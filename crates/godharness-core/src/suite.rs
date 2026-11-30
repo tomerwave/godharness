@@ -41,6 +41,12 @@ pub const RECOMMENDED_V1: SuiteManifest = SuiteManifest {
         "leave-code-cleaner-than-you-found-it",
         "concise-communication",
         "lean-schema",
+        "one-place-to-register",
+        "group-by-domain",
+        "one-environment-per-build",
+        "platform-behind-interface",
+        "lean-scope",
+        "no-lint-exceptions",
     ],
     skills: &[
         "isolate-refactoring-from-behavior-change",

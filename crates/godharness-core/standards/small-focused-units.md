@@ -5,7 +5,7 @@ keywords: [large file, big function, god object, single responsibility, split fi
 paths: []
 must-read: false
 supersedes: []
-relates-to: [naming]
+relates-to: [naming, group-by-domain]
 ---
 
 ## Rule

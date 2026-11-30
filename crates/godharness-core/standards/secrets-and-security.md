@@ -1,6 +1,6 @@
 ---
 id: secrets-and-security
-title: Never Commit Secrets
+title: Never Commit, Ship or Log Secrets
 keywords: [secret, secrets, api key, credential, credentials, token, password]
 paths: []
 must-read: true
@@ -12,6 +12,10 @@ relates-to: [configuration-boundaries]
 
 Never commit secrets, credentials, or tokens to the repository, including in tests, fixtures,
 or example configuration. Load them from a secrets manager or environment at runtime instead.
+
+- Clients never hold secrets: no vendor write tokens in desktop, mobile or web apps. Anything a
+  user can download, a user can read; route the call through your backend.
+- Secrets are never printed or logged, including in errors and debug output.
 
 ## Why
 
