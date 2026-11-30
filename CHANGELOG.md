@@ -6,6 +6,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before `1.0`, a `0.x` release may
 change the CLI surface or configuration schema.
 
+## [0.1.10] - 2026-11-30
+
+### Added
+
+- `recommended@1` gained six standards: `one-place-to-register` (adding a worker, command,
+  route or table is one line in one registry), `group-by-domain` (logic lives in named domain
+  modules, not scattered helpers), `one-environment-per-build` (no staging/production tables in
+  code), `platform-behind-interface` (OS-specific code behind one interface), `lean-scope` (no
+  feature, knob or screen without a current user) and `no-lint-exceptions` (fix the code or the
+  linter, never suppress). 38 standards total (was 32).
+- `recommended@1` gained the `review-against-standards` skill: review a diff against the
+  standards `godharness context` resolves for the changed files plus a list of review lenses,
+  report findings as file:line, lens, why and fix, then apply fixes when asked. 32 skills total
+  (was 31).
+
+### Changed
+
+- `testing`: tests check behavior a user would notice and are named after it; no pinned
+  internals, generated shapes or harnesses that re-implement the system; prefer end-to-end
+  through public edges.
+- `naming`: verbs for actions; no vague words (`util`, `helper`, `manager`, `data`, `info`) or
+  invented jargon.
+- `configuration-boundaries`: one config module owns env vars, build-time values, versions,
+  secrets and permission settings.
+- `prefer-existing-solutions`: lists what is never hand-rolled (markup strings, shelling out to
+  `open`, date formatting, retries, log rotation, CLI parsing, enum mapping).
+- `secrets-and-security`: secrets are never shipped in clients, printed or logged.
+
 ## [0.1.9] - 2026-11-29
 
 ### Added
