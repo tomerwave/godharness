@@ -5,7 +5,7 @@ keywords: [existing solution, reinvent the wheel, hand rolled, dependency, libra
 paths: []
 must-read: false
 supersedes: []
-relates-to: [architecture-decisions]
+relates-to: [architecture-decisions, lean-scope]
 ---
 
 ## Rule
@@ -14,6 +14,16 @@ Before writing custom code for a problem that's likely already solved (parsing, 
 retries, date handling, and the like), look for a maintained existing library first. Only build
 custom when no adequate solution exists, the requirement is genuinely unique, or the dependency
 cost outweighs the build cost.
+
+Never hand-roll these; use the platform API or a maintained library:
+
+- XML, plist, HTML or other markup built from strings
+- Shelling out to `open`, `xdg-open`, `start` or `cmd /c` to open files or URLs
+- Date and time formatting or parsing
+- Retries and backoff
+- Log rotation
+- Command-line argument parsing
+- Mapping enums to and from strings
 
 ## Why
 

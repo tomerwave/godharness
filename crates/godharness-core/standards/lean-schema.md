@@ -5,7 +5,7 @@ keywords: [new table, create table, database schema, migration, data model, add 
 paths: ["**/migrations/**", "**/migrate/**", "**/schema.*", "**/*.sql", "**/models/**"]
 must-read: false
 supersedes: []
-relates-to: [prefer-existing-solutions, dont-repeat-yourself, simplify-before-done]
+relates-to: [prefer-existing-solutions, dont-repeat-yourself, simplify-before-done, lean-scope]
 ---
 
 ## Rule

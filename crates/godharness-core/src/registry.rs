@@ -166,6 +166,36 @@ const STANDARDS: &[(&str, &str, &str)] = &[
         "standards/lean-schema.md",
         include_str!("../standards/lean-schema.md"),
     ),
+    (
+        "one-place-to-register",
+        "standards/one-place-to-register.md",
+        include_str!("../standards/one-place-to-register.md"),
+    ),
+    (
+        "group-by-domain",
+        "standards/group-by-domain.md",
+        include_str!("../standards/group-by-domain.md"),
+    ),
+    (
+        "one-environment-per-build",
+        "standards/one-environment-per-build.md",
+        include_str!("../standards/one-environment-per-build.md"),
+    ),
+    (
+        "platform-behind-interface",
+        "standards/platform-behind-interface.md",
+        include_str!("../standards/platform-behind-interface.md"),
+    ),
+    (
+        "lean-scope",
+        "standards/lean-scope.md",
+        include_str!("../standards/lean-scope.md"),
+    ),
+    (
+        "no-lint-exceptions",
+        "standards/no-lint-exceptions.md",
+        include_str!("../standards/no-lint-exceptions.md"),
+    ),
 ];
 
 static PARSED_STANDARDS: LazyLock<HashMap<&'static str, Result<Standard, StandardError>>> =
@@ -267,6 +297,11 @@ const SKILLS: &[(&str, &str, &str)] = &[
         "define-goal",
         "skills/define-goal/SKILL.md",
         include_str!("../skills/define-goal/SKILL.md"),
+    ),
+    (
+        "review-against-standards",
+        "skills/review-against-standards/SKILL.md",
+        include_str!("../skills/review-against-standards/SKILL.md"),
     ),
     (
         "refactor-ux-01-frame-session",
