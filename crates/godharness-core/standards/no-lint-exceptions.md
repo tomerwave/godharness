@@ -23,5 +23,4 @@ suppression it sees.
 ## How to apply
 
 When a lint fails, change the code. If the finding is a false positive, report or fix it in the
-linter and wait for the release. godlint's `policy/no-lint-suppression` rule flags inline
-suppressions.
+linter and wait for the release. A godlint rule that flags inline suppressions enforces this.

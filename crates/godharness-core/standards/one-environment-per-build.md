@@ -22,5 +22,4 @@ impossible to select.
 ## How to apply
 
 Replace `if env == "production"` lookups with a single config value set by the build or deploy.
-godlint's `architecture/no-environment-literal` rule flags environment host and key literals in
-code.
+A godlint rule that flags environment host and key literals in code enforces this.
