@@ -65,6 +65,7 @@ pub const RECOMMENDED_V1: SuiteManifest = SuiteManifest {
         "clarify-before-building",
         "doubt-driven-development",
         "define-goal",
+        "review-against-standards",
         "refactor-ux-01-frame-session",
         "refactor-ux-02-confirm-goal",
         "refactor-ux-03-draft-journeys",

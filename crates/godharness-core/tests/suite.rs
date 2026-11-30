@@ -1,7 +1,7 @@
 use godharness_core::{build_graph, path_matches, recommended_v1, recommended_v1_skills};
 
 const RECOMMENDED_V1_STANDARD_COUNT: usize = 38;
-const RECOMMENDED_V1_SKILL_COUNT: usize = 31;
+const RECOMMENDED_V1_SKILL_COUNT: usize = 32;
 
 const RECOMMENDED_V1_IDS: &[&str] = &[
     "architecture-decisions",

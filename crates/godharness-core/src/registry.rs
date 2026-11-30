@@ -299,6 +299,11 @@ const SKILLS: &[(&str, &str, &str)] = &[
         include_str!("../skills/define-goal/SKILL.md"),
     ),
     (
+        "review-against-standards",
+        "skills/review-against-standards/SKILL.md",
+        include_str!("../skills/review-against-standards/SKILL.md"),
+    ),
+    (
         "refactor-ux-01-frame-session",
         "skills/refactor-ux-01-frame-session/SKILL.md",
         include_str!("../skills/refactor-ux-01-frame-session/SKILL.md"),

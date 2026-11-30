@@ -1,6 +1,6 @@
 # Skills
 
-The 31 skills godharness installs as part of `recommended@1` are real, spec-compliant
+The 32 skills godharness installs as part of `recommended@1` are real, spec-compliant
 `SKILL.md` files under `crates/godharness-core/skills/` — that directory is the source of
 truth, not this one. `godharness adapters enable`/`update` write them into whichever tool a
 repo has enabled (`.claude/skills/` for Claude Code, `.agents/skills/` for Codex).
@@ -21,6 +21,7 @@ repo has enabled (`.claude/skills/` for Claude Code, `.agents/skills/` for Codex
 - [clarify-before-building](../../crates/godharness-core/skills/clarify-before-building/SKILL.md)
 - [doubt-driven-development](../../crates/godharness-core/skills/doubt-driven-development/SKILL.md)
 - [define-goal](../../crates/godharness-core/skills/define-goal/SKILL.md)
+- [review-against-standards](../../crates/godharness-core/skills/review-against-standards/SKILL.md)
 
 ## `refactor-ux` — gated UI/UX refactor chain
 
