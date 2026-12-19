@@ -17,3 +17,14 @@ pub fn run_doctor(root: &Path) -> Result<DoctorReport, CheckError> {
         enabled_adapters: enabled_adapter_names(&config),
     })
 }
+
+impl DoctorReport {
+    pub fn require_adapter(&self, root: &Path, tool: &str) -> Result<(), String> {
+        if !self.enabled_adapters.iter().any(|name| name == tool) {
+            return Err(format!(
+                "required adapter {tool} is not enabled in godharness.yaml"
+            ));
+        }
+        crate::adapters::verify_hooks(root, tool).map_err(|error| error.to_string())
+    }
+}

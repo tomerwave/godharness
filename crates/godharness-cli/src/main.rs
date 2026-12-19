@@ -40,7 +40,14 @@ enum Command {
         paths: Vec<String>,
     },
     #[command(about = "Validate the local installation and adapter wiring. Human- and CI-facing.")]
-    Doctor,
+    Doctor {
+        #[arg(
+            long,
+            value_enum,
+            help = "Require an enabled adapter and both hooks. Repeat for each tool."
+        )]
+        require_adapter: Vec<AdapterTool>,
+    },
     #[command(
         about = "Respond to a live agent-tool hook event on stdin/stdout. Adapter-facing: invoked by generated hook configuration, not run by hand.",
         hide = true
@@ -162,25 +169,31 @@ fn run_context(prompt: Option<String>, paths: Vec<String>) -> ExitCode {
     ExitCode::SUCCESS
 }
 
-fn run_doctor() -> ExitCode {
-    match godharness_core::run_doctor(&current_dir()) {
-        Ok(report) => {
-            println!(
-                "godharness doctor: {} standards, adapters enabled: {}",
-                report.standard_count,
-                if report.enabled_adapters.is_empty() {
-                    "none".to_string()
-                } else {
-                    report.enabled_adapters.join(", ")
-                }
-            );
-            ExitCode::SUCCESS
-        }
+fn run_doctor(required: &[AdapterTool]) -> ExitCode {
+    let root = current_dir();
+    let report = match godharness_core::run_doctor(&root) {
+        Ok(report) => report,
         Err(error) => {
             eprintln!("godharness doctor: {error}");
-            ExitCode::FAILURE
+            return ExitCode::FAILURE;
+        }
+    };
+    for adapter in required {
+        if let Err(error) = report.require_adapter(&root, adapter.cli_arg()) {
+            eprintln!("godharness doctor: {error}");
+            return ExitCode::FAILURE;
         }
     }
+    let enabled = if report.enabled_adapters.is_empty() {
+        "none".to_string()
+    } else {
+        report.enabled_adapters.join(", ")
+    };
+    println!(
+        "godharness doctor: {} standards, adapters enabled: {enabled}",
+        report.standard_count
+    );
+    ExitCode::SUCCESS
 }
 
 fn stdin_field(input: &str, field: &str) -> Option<String> {
@@ -324,7 +337,7 @@ fn main() -> ExitCode {
         Command::Init => run_init(),
         Command::Check => run_check(),
         Command::Context { prompt, paths } => run_context(prompt, paths),
-        Command::Doctor => run_doctor(),
+        Command::Doctor { require_adapter } => run_doctor(&require_adapter),
         Command::AdapterHook { tool, event } => run_adapter_hook(tool, event),
         Command::Adapters {
             action: AdaptersCommand::Enable { tool },
