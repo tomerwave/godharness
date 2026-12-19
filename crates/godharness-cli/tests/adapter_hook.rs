@@ -4,7 +4,6 @@ use std::process::Stdio;
 mod common;
 use common::{TempRepo, godharness};
 
-#[allow(clippy::expect_used)]
 fn run_adapter_hook_for(
     tool: &str,
     event: &str,
@@ -24,32 +23,36 @@ fn run_adapter_hook_for(
         command.current_dir(cwd);
     }
 
-    let mut child = command.spawn().expect("spawn godharness adapter-hook");
+    let mut child = command
+        .spawn()
+        .unwrap_or_else(|error| panic!("spawn godharness adapter-hook: {error}"));
     child
         .stdin
         .take()
-        .expect("child stdin should be piped")
+        .unwrap_or_else(|| panic!("child stdin should be piped"))
         .write_all(stdin_json.as_bytes())
-        .expect("write stdin");
+        .unwrap_or_else(|error| panic!("write stdin: {error}"));
 
-    let output = child.wait_with_output().expect("wait for adapter-hook");
+    let output = child
+        .wait_with_output()
+        .unwrap_or_else(|error| panic!("wait for adapter-hook: {error}"));
     assert!(output.status.success());
-    String::from_utf8(output.stdout).expect("stdout should be utf8")
+    String::from_utf8(output.stdout)
+        .unwrap_or_else(|error| panic!("stdout should be utf8: {error}"))
 }
 
 fn run_adapter_hook(event: &str, stdin_json: &str, cwd: Option<&std::path::Path>) -> String {
     run_adapter_hook_for("claude-code", event, stdin_json, cwd)
 }
 
-#[allow(clippy::expect_used)]
-fn assert_hook_response_contains(stdout: &str, event_name: &str, standard_id: &str) {
-    let parsed: serde_json::Value =
-        serde_json::from_str(stdout.trim()).expect("stdout should be valid JSON");
+fn hook_context(stdout: &str, event_name: &str) -> String {
+    let parsed: serde_json::Value = serde_json::from_str(stdout.trim())
+        .unwrap_or_else(|error| panic!("stdout should be valid JSON: {error}"));
     assert_eq!(parsed["hookSpecificOutput"]["hookEventName"], event_name);
-    let context = parsed["hookSpecificOutput"]["additionalContext"]
+    parsed["hookSpecificOutput"]["additionalContext"]
         .as_str()
-        .expect("additionalContext should be a string");
-    assert!(context.contains(standard_id));
+        .unwrap_or_else(|| panic!("additionalContext should be a string"))
+        .to_owned()
 }
 
 struct SessionState {
@@ -84,7 +87,7 @@ fn user_prompt_submit_prints_matching_standards_as_real_hook_json() {
 
     let stdout = run_adapter_hook("user-prompt-submit", &stdin_json, None);
 
-    assert_hook_response_contains(&stdout, "UserPromptSubmit", "secrets-and-security");
+    assert!(hook_context(&stdout, "UserPromptSubmit").contains("secrets-and-security"));
 }
 
 #[test]
@@ -107,7 +110,7 @@ fn session_start_prints_must_read_standards_as_real_hook_json() {
 
     let stdout = run_adapter_hook("session-start", &stdin_json, None);
 
-    assert_hook_response_contains(&stdout, "SessionStart", "secrets-and-security");
+    assert!(hook_context(&stdout, "SessionStart").contains("secrets-and-security"));
 }
 
 #[test]
@@ -120,7 +123,7 @@ fn codex_user_prompt_submit_prints_matching_standards_as_real_hook_json() {
 
     let stdout = run_adapter_hook_for("codex", "user-prompt-submit", &stdin_json, None);
 
-    assert_hook_response_contains(&stdout, "UserPromptSubmit", "secrets-and-security");
+    assert!(hook_context(&stdout, "UserPromptSubmit").contains("secrets-and-security"));
 }
 
 #[test]
@@ -130,17 +133,16 @@ fn codex_session_start_prints_must_read_standards_as_real_hook_json() {
 
     let stdout = run_adapter_hook_for("codex", "session-start", &stdin_json, None);
 
-    assert_hook_response_contains(&stdout, "SessionStart", "secrets-and-security");
+    assert!(hook_context(&stdout, "SessionStart").contains("secrets-and-security"));
 }
 
-#[allow(clippy::expect_used)]
 fn temp_repo_with_debounce_config(name: &str) -> TempRepo {
     let repo = TempRepo::new("godharness-cli-test-repo", name);
     std::fs::write(
         repo.path.join("godharness.yaml"),
         "version: 1\nsuites: [recommended@1]\nreinject-after-prompts: 3\n",
     )
-    .expect("write godharness.yaml");
+    .unwrap_or_else(|error| panic!("write godharness.yaml: {error}"));
     repo
 }
 

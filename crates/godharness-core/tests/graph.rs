@@ -1,12 +1,13 @@
 use godharness_core::{Standard, build_graph, content_hash};
 
-mod common;
+#[path = "fixtures/standard.rs"]
+mod fixture;
 
 fn standard(id: &str, supersedes: &[&str], relates_to: &[&str]) -> Standard {
     Standard {
         supersedes: supersedes.iter().map(|s| s.to_string()).collect(),
         relates_to: relates_to.iter().map(|s| s.to_string()).collect(),
-        ..common::standard(id, &[], &[], false)
+        ..fixture::standard(id, &[], &[], false)
     }
 }
 

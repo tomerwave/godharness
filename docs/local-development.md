@@ -17,9 +17,8 @@ cargo test --workspace
 RUSTDOCFLAGS="-D warnings" cargo doc --workspace --no-deps
 ```
 
-CI also runs `godlint` against this repository through the published GitHub Action
-(`tomerwave/godlint@v1`), rather than a locally built binary — there's nothing to run for
-that check locally beyond installing `godlint` yourself if you want to check ahead of CI.
+CI pins both the Godlint action and the binary to version 0.15.0. To reproduce
+the check locally, install that version and run `godlint check` from the repository root.
 
 ## Running the binary you just built
 

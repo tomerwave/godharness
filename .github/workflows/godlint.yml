@@ -15,4 +15,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: tomerwave/godlint@e7677921fd0b234ef5e0a3e5d0d8f04fdb1a2f7b # v0.7.0
+      - uses: tomerwave/godlint@340d1d6da95cf55bb0954d589e8b72822a4ec7cb # v0.15.0
+        with:
+          version: 0.15.0

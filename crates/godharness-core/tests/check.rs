@@ -6,10 +6,10 @@ use godharness_core::{Config, load_suite_skills, run_check};
 mod common;
 use common::TempRoot;
 
-#[allow(clippy::expect_used)]
 fn temp_root(name: &str) -> TempRoot {
     let root = TempRoot::new("godharness-check-test", name);
-    fs::create_dir_all(root.path.join("docs/godharness")).expect("create temp docs dir");
+    fs::create_dir_all(root.path.join("docs/godharness"))
+        .unwrap_or_else(|error| panic!("create temp docs dir: {error}"));
     root
 }
 
