@@ -113,6 +113,7 @@ godharness init
 godharness check
 godharness context --prompt "..."
 godharness context --paths services/api/src/auth.ts
+godharness context --base origin/main
 godharness doctor
 ```
 
@@ -121,6 +122,8 @@ godharness doctor
   adapter configuration.
 - `context` resolves the standards and decisions relevant to a prompt or set
   of changed paths in a deterministic machine-readable form.
+  `--base <ref>` adds committed changes since the merge base with `HEAD`, including
+  deletions and both paths of renames. See [reviewing a branch](docs/local-development.md#reviewing-a-branch).
 - `doctor` reports enabled adapters. In CI, run
   `godharness doctor --require-adapter codex --require-adapter claude-code` to
   require both tools. Each requested adapter must be enabled in `godharness.yaml`

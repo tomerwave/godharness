@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before `1.0`, a `0.x` release may
 change the CLI surface or configuration schema.
 
+## [0.1.13] - 2026-12-19
+
+### Added
+
+- `context --base <ref>` includes committed paths since the Git merge base with
+  `HEAD`. The review skill uses this option and asks reviewers to report the
+  checks they ran, the results and any missing evidence.
+
 ## [0.1.12] - 2026-12-19
 
 ### Added
