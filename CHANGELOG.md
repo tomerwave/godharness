@@ -6,6 +6,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Before `1.0`, a `0.x` release may
 change the CLI surface or configuration schema.
 
+## [0.1.12] - 2026-12-19
+
+### Added
+
+- Use `doctor --require-adapter codex --require-adapter claude-code` to verify that
+  each requested adapter is enabled and has both session and prompt hooks.
+  The installer recognizes pinned Bunx hooks and preserves them on repeated runs.
+
 ## [0.1.11] - 2026-11-30
 
 ### Changed
