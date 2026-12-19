@@ -31,9 +31,30 @@ cargo run -p godharness-cli --bin godharness -- context --prompt "add a new endp
 
 `check`, `doctor`, and `init` are human- and CI-facing; running them by hand is the normal
 way to use them. `context` is different: it's the JSON contract agent adapters call on every
-prompt or file edit, not something a person types day to day. All four are stubs today —
-none of them do real work yet, since the resolver and standard schema are open decisions
-(see the repository README).
+prompt or file edit.
+
+## Reviewing a branch
+
+Check out the review head. Choose the target ref that is available in your local
+Git history. For a stacked branch, use the branch below it.
+
+```bash
+godharness context --base origin/main
+godharness context --base origin/main --prompt "check naming" --paths "src/local change.ts"
+```
+
+With `--base`, Godharness loads standards from the Git worktree root, even from a
+subdirectory. It compares the merge base with committed `HEAD`. Renames contribute
+both paths, deletions contribute the old path, and filenames containing spaces
+remain intact. Additional `--paths` are root-relative. The diff omits uncommitted
+files. Standards themselves come from the current working tree.
+
+This mode needs Git and both commits locally. Missing refs, unavailable merge
+bases and paths that cannot be decoded as UTF-8 fail with a diagnostic on stderr.
+For a shallow CI checkout, include the target ref and sufficient history in
+your checkout step. A successful empty diff still selects unconditional
+standards. Without `--base`, the command works without Git and uses the
+current directory exactly as before.
 
 ## Tests
 

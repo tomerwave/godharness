@@ -18,12 +18,18 @@ reviews and `receiving-code-review` decides how to answer the findings.
 1. **Run the platform's own review first.** In Claude Code, `/code-review` then `/simplify`; in
    Codex, the built-in `/review`. Keep their findings.
 2. **Resolve the standards for the changed files.** Run
-   `godharness context --paths $(git diff --name-only <base>...HEAD)` and read each `rule`.
+   `godharness context --base <ref>` with the actual target branch or commit and read each
+   `rule`. Use a checkout of the review head with enough local history to find the merge base.
+   For uncommitted changes, pass each changed file as a separate quoted argument to
+   `--paths`. If selection fails, report the missing context and why.
 3. **Apply the lenses below and those standards** to the diff and the code around it. Add only
    what the platform review missed.
 4. **Report** one finding per problem, most important first:
    `file:line — lens — why it matters — the fix`.
-5. **Apply fixes only when asked**, in the order reported, then run the project's checks and say
+5. **Give verification evidence.** Identify the revision, checks run and their observed
+   results. Name any checks you could not run and the reason. Separate reproducible findings
+   from suggestions that depend on reviewer judgment.
+6. **Apply fixes only when asked**, in the order reported, then run the project's checks and say
    which findings you left and why.
 
 ## Lenses

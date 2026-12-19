@@ -1,3 +1,5 @@
+mod review_paths;
+
 use std::io::Read;
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -38,6 +40,12 @@ enum Command {
             help = "One or more changed-file paths to match against standard path globs."
         )]
         paths: Vec<String>,
+        #[arg(
+            long,
+            value_name = "REF",
+            help = "Include committed paths from git diff REF...HEAD, relative to the worktree root."
+        )]
+        base: Option<String>,
     },
     #[command(about = "Validate the local installation and adapter wiring. Human- and CI-facing.")]
     Doctor {
@@ -155,8 +163,18 @@ fn run_check() -> ExitCode {
     }
 }
 
-fn run_context(prompt: Option<String>, paths: Vec<String>) -> ExitCode {
-    let graph = match godharness_core::load_repository_graph(&current_dir()) {
+fn run_context(prompt: Option<String>, mut paths: Vec<String>, base: Option<String>) -> ExitCode {
+    let mut root = current_dir();
+    if let Some(base) = base {
+        root = match review_paths::extend_from_base(&root, &base, &mut paths) {
+            Ok(root) => root,
+            Err(error) => {
+                eprintln!("godharness context: {error}");
+                return ExitCode::FAILURE;
+            }
+        };
+    }
+    let graph = match godharness_core::load_repository_graph(&root) {
         Ok(graph) => graph,
         Err(error) => {
             eprintln!("godharness context: {error}");
@@ -336,7 +354,11 @@ fn main() -> ExitCode {
     match cli.command {
         Command::Init => run_init(),
         Command::Check => run_check(),
-        Command::Context { prompt, paths } => run_context(prompt, paths),
+        Command::Context {
+            prompt,
+            paths,
+            base,
+        } => run_context(prompt, paths, base),
         Command::Doctor { require_adapter } => run_doctor(&require_adapter),
         Command::AdapterHook { tool, event } => run_adapter_hook(tool, event),
         Command::Adapters {
