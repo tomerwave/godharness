@@ -7,7 +7,6 @@ fn temp_repo(name: &str) -> TempRepo {
     TempRepo::new("godharness-cli-test-update", name)
 }
 
-#[allow(clippy::expect_used)]
 fn run_update(cwd: &std::path::Path) -> std::process::Output {
     godharness()
         .arg("update")
@@ -16,7 +15,7 @@ fn run_update(cwd: &std::path::Path) -> std::process::Output {
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .output()
-        .expect("run godharness update")
+        .unwrap_or_else(|error| panic!("run godharness update: {error}"))
 }
 
 #[test]

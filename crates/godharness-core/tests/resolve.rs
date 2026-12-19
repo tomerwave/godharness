@@ -1,7 +1,8 @@
 use godharness_core::{build_graph, resolve, resolve_by_keyword_only};
 
-mod common;
-use common::standard;
+#[path = "fixtures/standard.rs"]
+mod fixture;
+use fixture::standard;
 
 #[test]
 fn resolved_entry_carries_the_full_json_contract() {

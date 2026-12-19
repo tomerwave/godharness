@@ -75,13 +75,29 @@ fn entries_for_event<'a>(
         .ok_or_else(|| InstallError(format!("hooks.{event} must be a JSON array")))
 }
 
+fn matches_command(actual: &str, expected: &str) -> bool {
+    if actual == expected {
+        return true;
+    }
+    let Some((version, args)) = actual
+        .strip_prefix("bunx @godharness/cli@")
+        .and_then(|command| command.split_once(' '))
+    else {
+        return false;
+    };
+    version.split('.').count() == 3
+        && version.split('.').all(|part| part.parse::<u32>().is_ok())
+        && expected.strip_prefix("godharness ") == Some(args)
+}
+
 fn command_present(entries: &[Value], command: &str) -> bool {
-    entries.iter().any(|entry| {
-        entry
-            .get("hooks")
-            .and_then(Value::as_array)
-            .is_some_and(|hooks| hooks.iter().any(|hook| hook["command"] == command))
-    })
+    entries
+        .iter()
+        .filter_map(|entry| entry["hooks"].as_array())
+        .flatten()
+        .filter(|hook| hook["type"] == "command")
+        .filter_map(|hook| hook["command"].as_str())
+        .any(|actual| matches_command(actual, command))
 }
 
 fn add_hook_entry(document: &mut Value, event: &str, command: &str) -> Result<bool, InstallError> {
@@ -93,18 +109,31 @@ fn add_hook_entry(document: &mut Value, event: &str, command: &str) -> Result<bo
     Ok(true)
 }
 
+const HOOK_EVENTS: [(&str, &str); 2] = [
+    ("UserPromptSubmit", "user-prompt-submit"),
+    ("SessionStart", "session-start"),
+];
+
 fn add_hook_entries(document: &mut Value, tool_arg: &str) -> Result<bool, InstallError> {
-    let submit_added = add_hook_entry(
-        document,
-        "UserPromptSubmit",
-        &hook_command(tool_arg, "user-prompt-submit"),
-    )?;
-    let start_added = add_hook_entry(
-        document,
-        "SessionStart",
-        &hook_command(tool_arg, "session-start"),
-    )?;
-    Ok(submit_added || start_added)
+    let mut changed = false;
+    for (event, argument) in HOOK_EVENTS {
+        changed |= add_hook_entry(document, event, &hook_command(tool_arg, argument))?;
+    }
+    Ok(changed)
+}
+
+pub(crate) fn verify_hooks(root: &Path, tool: &str) -> Result<(), InstallError> {
+    let path = tool_profile(tool)?.hook_config_relative_path;
+    let document = read_json_document(&root.join(path))
+        .map_err(|error| InstallError(format!("{path}: {error}")))?;
+    for (event, argument) in HOOK_EVENTS {
+        let entries = document["hooks"][event].as_array();
+        let command = hook_command(tool, argument);
+        if !entries.is_some_and(|entries| command_present(entries, &command)) {
+            return Err(InstallError(format!("{path}: missing {tool} {event} hook")));
+        }
+    }
+    Ok(())
 }
 
 fn write_hook_config(path: &Path, document: &Value) -> Result<(), InstallError> {

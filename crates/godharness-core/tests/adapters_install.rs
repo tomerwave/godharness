@@ -7,16 +7,16 @@ fn temp_root(name: &str) -> TempRoot {
     TempRoot::new("godharness-core-test-install", name)
 }
 
-#[allow(clippy::expect_used)]
 fn read_json(path: &std::path::Path) -> serde_json::Value {
-    let contents = std::fs::read_to_string(path).expect("read json file");
-    serde_json::from_str(&contents).expect("parse json file")
+    let contents =
+        std::fs::read_to_string(path).unwrap_or_else(|error| panic!("read json file: {error}"));
+    serde_json::from_str(&contents).unwrap_or_else(|error| panic!("parse json file: {error}"))
 }
 
-#[allow(clippy::expect_used)]
 fn read_yaml(path: &std::path::Path) -> serde_yaml::Value {
-    let contents = std::fs::read_to_string(path).expect("read yaml file");
-    serde_yaml::from_str(&contents).expect("parse yaml file")
+    let contents =
+        std::fs::read_to_string(path).unwrap_or_else(|error| panic!("read yaml file: {error}"));
+    serde_yaml::from_str(&contents).unwrap_or_else(|error| panic!("parse yaml file: {error}"))
 }
 
 #[test]

@@ -2,14 +2,13 @@ use std::path::Path;
 
 use godharness_core::update_repository;
 
-#[allow(clippy::expect_used)]
 fn temp_repo(name: &str) -> std::path::PathBuf {
     let path = std::env::temp_dir().join(format!(
         "godharness-core-test-update-{name}-{}",
         std::process::id()
     ));
     let _ = std::fs::remove_dir_all(&path);
-    std::fs::create_dir_all(&path).expect("create temp repo root");
+    std::fs::create_dir_all(&path).unwrap_or_else(|error| panic!("create temp repo root: {error}"));
     path
 }
 

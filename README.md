@@ -121,7 +121,12 @@ godharness doctor
   adapter configuration.
 - `context` resolves the standards and decisions relevant to a prompt or set
   of changed paths in a deterministic machine-readable form.
-- `doctor` validates local installation and adapter wiring.
+- `doctor` reports enabled adapters. In CI, run
+  `godharness doctor --require-adapter codex --require-adapter claude-code` to
+  require both tools. Each requested adapter must be enabled in `godharness.yaml`
+  and have both `SessionStart` and `UserPromptSubmit` commands in its hook file.
+  The check recognizes the generated `godharness` command and pinned commands
+  such as `bunx @godharness/cli@0.1.11`. It reads the files without running hooks.
 
 ### Installing
 

@@ -3,7 +3,10 @@ use std::path::Path;
 use godharness_core::{FieldMapping, render_shape_a, write_rendered_files};
 
 mod common;
-use common::{TempRoot, standard};
+#[path = "fixtures/standard.rs"]
+mod fixture;
+use common::TempRoot;
+use fixture::standard;
 
 const TEST_MAPPING: FieldMapping = FieldMapping {
     scope_key: "globs",

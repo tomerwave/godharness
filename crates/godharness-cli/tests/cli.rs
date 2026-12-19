@@ -1,9 +1,11 @@
 mod common;
-use common::godharness;
+use common::{TempRepo, godharness};
 
 #[test]
 fn init_exits_successfully() {
+    let root = TempRepo::new("godharness-cli", "init");
     let output = godharness()
+        .current_dir(&root.path)
         .arg("init")
         .output()
         .expect("run godharness init");

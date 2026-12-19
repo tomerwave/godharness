@@ -3,10 +3,11 @@ use godharness_core::{
     claude_code_hook_response,
 };
 
-mod common;
+#[path = "fixtures/standard.rs"]
+mod fixture;
 
 fn standard(id: &str, keywords: &[&str], must_read: bool) -> Standard {
-    common::standard(id, keywords, &[], must_read)
+    fixture::standard(id, keywords, &[], must_read)
 }
 
 fn skill(id: &str, keywords: &[&str]) -> Skill {
@@ -33,12 +34,12 @@ fn request(
     }
 }
 
-#[allow(clippy::expect_used)]
 fn additional_context(response: &str) -> String {
-    let parsed: serde_json::Value = serde_json::from_str(response).expect("valid JSON");
+    let parsed: serde_json::Value =
+        serde_json::from_str(response).unwrap_or_else(|error| panic!("valid JSON: {error}"));
     parsed["hookSpecificOutput"]["additionalContext"]
         .as_str()
-        .expect("additionalContext should be a string")
+        .unwrap_or_else(|| panic!("additionalContext should be a string"))
         .to_string()
 }
 

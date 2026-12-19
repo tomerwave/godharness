@@ -7,7 +7,6 @@ fn temp_repo(name: &str) -> TempRepo {
     TempRepo::new("godharness-cli-test-adapters-enable", name)
 }
 
-#[allow(clippy::expect_used)]
 fn run_adapters_enable(cwd: &std::path::Path, tool: &str) -> std::process::Output {
     godharness()
         .arg("adapters")
@@ -18,7 +17,7 @@ fn run_adapters_enable(cwd: &std::path::Path, tool: &str) -> std::process::Outpu
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .output()
-        .expect("run godharness adapters enable")
+        .unwrap_or_else(|error| panic!("run godharness adapters enable: {error}"))
 }
 
 #[test]

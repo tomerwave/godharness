@@ -104,8 +104,9 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: |
           Copy-Item "target/$env:TARGET/release/godharness.exe" godharness.exe
-          Compress-Archive -Path godharness.exe, LICENSE, README.md -DestinationPath "godharness-$env:TARGET.zip"
-          $hash = (Get-FileHash "godharness-$env:TARGET.zip" -Algorithm SHA256).Hash.ToLower()
+          $archive = "godharness-$env:TARGET.zip"
+          Compress-Archive -Path godharness.exe, LICENSE, README.md -DestinationPath $archive
+          $hash = (Get-FileHash $archive -Algorithm SHA256).Hash.ToLower()
           # WriteAllText rather than Out-File: Out-File ends the line with CRLF, and a checksum
           # file with a carriage return makes every Unix checker read the filename as ending in
           # one, so verification fails on a correct download.
@@ -262,18 +263,19 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SHA: ${{ github.sha }}
+          MAJOR: v0
         run: |
           set -euo pipefail
 
-          major=v0
+          git_api="repos/$GITHUB_REPOSITORY/git"
 
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$major" >/dev/null 2>&1; then
-            gh api -X PATCH "repos/$GITHUB_REPOSITORY/git/refs/tags/$major" -f sha="$SHA" -F force=true >/dev/null
+          if gh api "$git_api/ref/tags/$MAJOR" >/dev/null 2>&1; then
+            gh api -X PATCH "$git_api/refs/tags/$MAJOR" -f sha="$SHA" -F force=true >/dev/null
           else
-            gh api -X POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$major" -f sha="$SHA" >/dev/null
+            gh api -X POST "$git_api/refs" -f "ref=refs/tags/$MAJOR" -f sha="$SHA" >/dev/null
           fi
 
-          echo "$major now points at $SHA"
+          echo "$MAJOR now points at $SHA"
 
       - name: Notify this repository to sync its own installation
         env:
@@ -307,7 +309,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           python3 packaging/tests/test_build_homebrew_formula.py
-          python3 packaging/build_homebrew_formula.py "${TAG#v}" --assets artifacts --out Formula/godharness.rb
+          python3 packaging/build_homebrew_formula.py "${TAG#v}" \
+            --assets artifacts --out Formula/godharness.rb
 
       - uses: actions/checkout@v4
         with:
@@ -326,7 +329,8 @@ jobs:
         run: |
           set -euo pipefail
 
-          [ -z "$(git -C tap status --porcelain -- Formula/godharness.rb)" ] && { echo "Homebrew formula already names ${TAG#v}"; exit 0; }
+          changes=$(git -C tap status --porcelain -- Formula/godharness.rb)
+          [ -n "$changes" ] || { echo "Homebrew formula already names ${TAG#v}"; exit 0; }
           git -C tap config user.name "github-actions[bot]"
           git -C tap config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git -C tap add Formula/godharness.rb
