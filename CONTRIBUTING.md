@@ -1,8 +1,8 @@
 # Contributing to Godharness
 
-Godharness is pre-alpha: it ships a Rust workspace scaffold and a stub CLI surface, not yet
-a resolver. Real standard-schema proposals, resolver design feedback, and adapter design
-feedback are as useful as code right now.
+Godharness is pre-alpha, with a working local CLI and deterministic context resolver.
+Standard-schema proposals, real-repository feedback, and adapter design feedback are as
+useful as code right now. See the [quickstart](README.md#quickstart) to try it.
 
 ## Before opening an issue or pull request
 

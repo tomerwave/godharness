@@ -2,229 +2,160 @@
   <img src="assets/godharness-icon.svg" width="168" alt="Godharness logo">
 </p>
 
-# Godharness: Temporary Product Brief
+# Godharness
 
-Status: Working notes — not a Viewstone product document
-Date: 2026-08-05
+The engineering context your coding agent needs before it changes your repository.
 
-## Problem
+[Quickstart](#quickstart) · [Example](#example-one-rule-only-where-it-matters) · [Documentation](docs/README.md) · [Contribute](CONTRIBUTING.md)
 
-Coding agents can enforce deterministic rules after changing code, but they do
-not automatically know a repository's architecture decisions, product intent,
-engineering practices, or the rationale behind policies. Raw documentation is
-easy to miss, too broad to load in full, and difficult to keep structurally
-healthy.
+Coding agents can write code quickly. But how do they know *your* decisions about
+architecture, testing, error handling, or the product? A large instruction file can
+bury the relevant rule under pages of unrelated guidance.
 
-## Desired Outcome
-
-Godharness gives coding agents the right engineering context before they act.
-It ships a small, versioned, opinionated default suite of best practices and
-lets each repository add its own standards, decision records, product context,
-and service-specific guidance.
-
-## Product Positioning
-
-Godharness is an agent-context and documentation-governance framework. It is
-related to Oh My Claude Code and Superpowers in that it supports coding-agent
-workflows, but its job is distinct:
-
-- Workflow frameworks prescribe how an agent works.
-- Godharness supplies the project-specific and default context the agent needs
-  to make sound decisions.
-- Godlint deterministically verifies the codifiable subset in code and CI.
-
-The family promise is:
-
-> Godharness helps agents understand the project. Godlint makes sure the
-> project stays true to what it decided.
-
-## Relationship to Godlint
-
-Godlint and Godharness have deliberately different authority boundaries.
-
-| Product | Authority | Example |
-| --- | --- | --- |
-| Godharness | Guidance before a change | "Validate untrusted data at runtime boundaries." |
-| Godlint | Deterministic enforcement after a change | "Do not read environment variables outside the configured boundary." |
-
-Godharness handles decisions that cannot safely be inferred from syntax:
-
-- product intent and non-goals;
-- architecture tradeoffs and ADRs;
-- testing philosophy and recovery strategy;
-- domain vocabulary and service ownership;
-- instructions for evaluating ambiguous cases.
-
-Godlint handles objective, explainable checks against source and workflows.
-Godharness must not claim that injecting guidance proves compliance; Godlint,
-tests, review, and other deterministic checks remain the proof mechanisms.
-
-## Version 1 Scope
-
-Godharness v1 is a local-first, installable CLI with Markdown and Git as the
-source of truth. It has no user interface and no Obsidian integration in v1.
-
-### Recommended suite
-
-`recommended@1` ships a small, curated, versioned set of broadly useful
-standards, such as:
-
-- testing and verification;
-- error handling;
-- small focused units;
-- security and secrets hygiene;
-- configuration boundaries;
-- CI expectations;
-- documentation and decision-record practices.
-
-The suite is not injected wholesale. The resolver selects a tiny universal
-core plus standards relevant to the task and changed paths. Suites must remain
-small enough that their context is useful rather than generic noise.
-
-### Repository context
-
-Repositories compose the default suite with their own Markdown standards,
-architecture decisions, product context, playbooks, and service-specific
-guidance. Project content can refine the default guidance without copying it.
-
-Illustrative configuration:
-
-```yaml
-version: 1
-suites: [recommended@1]
-
-standards:
-  - docs/engineering/**
-  - docs/process/**
-  - docs/architecture/**
-
-adapters:
-  codex: true
-  claude-code: true
-  pi: true
-```
-
-### Commands
-
-The initial CLI surface should be small:
+Godharness keeps engineering standards in Git-backed Markdown, resolves the relevant
+ones by prompt or file path, and delivers prompt-matched context through Codex and
+Claude Code hooks. It also ships a versioned `recommended@1` suite so the first
+repository doesn't have to start from scratch.
 
 ```text
-godharness init
-godharness check
-godharness context --prompt "..."
-godharness context --paths services/api/src/auth.ts
-godharness context --base origin/main
-godharness doctor
+Your engineering standards + decisions (Markdown)
+                       ↓
+       Godharness resolves relevant context
+                       ↓
+              Coding agent writes code
+                       ↓
+        Godlint + tests + review verify it
 ```
 
-- `init` creates the configuration and starter standards.
-- `check` validates document schema, links, classification, selectors, and
-  adapter configuration.
-- `context` resolves the standards and decisions relevant to a prompt or set
-  of changed paths in a deterministic machine-readable form.
-  `--base <ref>` adds committed changes since the merge base with `HEAD`, including
-  deletions and both paths of renames. See [reviewing a branch](docs/local-development.md#reviewing-a-branch).
-- `doctor` reports enabled adapters. In CI, run
-  `godharness doctor --require-adapter codex --require-adapter claude-code` to
-  require both tools. Each requested adapter must be enabled in `godharness.yaml`
-  and have both `SessionStart` and `UserPromptSubmit` commands in its hook file.
-  The check recognizes the generated `godharness` command and pinned commands
-  such as `bunx @godharness/cli@0.1.11`. It reads the files without running hooks.
+- **Scoped context:** match standards by keywords and file paths instead of loading every document.
+- **Local and deterministic:** no LLM selects mandatory standards; the resolver runs locally.
+- **Reviewable:** change standards through ordinary Git pull requests, alongside the code.
+- **Validation:** `godharness check` catches invalid standard metadata, links, and adapter configuration.
 
-### Installing
+Godharness supplies guidance, not proof that an agent followed it. Use [Godlint](https://github.com/tomerwave/godlint),
+tests and code review to enforce and verify what can be checked deterministically.
 
-- **Homebrew:** `brew install tomerwave/tap/godharness`
-- **cargo:** `cargo install godharness-cli`
-- **npm:** `npm install --global @godharness/cli`
-- **pip:** `pip install godharness`
+## Quickstart
 
-This repository keeps its own installed copy current automatically:
-`.github/workflows/self-update.yml` runs `godharness update` whenever a new
-version releases and commits any resulting change directly to `main`.
+Install the binary using your preferred package manager:
 
-## Technical Direction
+| Ecosystem | Command |
+| --- | --- |
+| Homebrew | `brew install tomerwave/tap/godharness` |
+| Cargo | `cargo install godharness-cli` |
+| npm | `npm install --global @godharness/cli` |
+| pip | `pip install godharness` |
 
-Build the core in Rust.
+Prebuilt binaries are also available in [releases](https://github.com/tomerwave/godharness/releases).
+The following examples use v0.1.13; run `godharness --version` to check your installation.
 
-Reasons:
+From your repository root:
 
-- a single fast binary works locally and in CI without Node or Bun;
-- the resolver, validator, configuration model, diagnostics, and release
-  approach align with Godlint;
-- it supports deterministic, local-first behavior and cross-platform installs;
-- thin agent-specific adapters can call the binary and consume JSON rather than
-  duplicating matching logic.
+```bash
+godharness init
+godharness check
+```
 
-The existing Viewstone TypeScript harness is a useful reference implementation,
-not the product core. It proves three useful mechanisms:
+`init` creates `godharness.yaml` and a starter Markdown standard in `docs/godharness/`.
+Replace that example with a real rule you want your team and coding agents to know.
 
-- prompt-keyword matching;
-- changed-path glob matching;
-- adapters for Codex, Claude Code, and Pi that inject selected context.
+Enable the integration for the agent you actually use (or both):
 
-The extracted core should use a real YAML/frontmatter parser and schema
-validation rather than preserving the current hand-written parser.
+```bash
+godharness adapters enable codex
+godharness adapters enable claude-code
+```
 
-## Required Product Properties
+These commands write the repository's hook configuration and install suite skills.
+Review the generated files before committing them, ensure `godharness` is on your
+agent's PATH, and start a new session with your tool's hooks enabled.
 
-- Deterministic resolution: no LLM decides which context is mandatory.
-- Local-first: repository source and context stay local by default.
-- Markdown and Git native: standards and decisions remain reviewable and
-  portable.
-- Explainability: users can answer "why was this injected?".
-- Versioned suites: `recommended@1` remains stable when future suites change.
-- Scoped context: support universal, task, path, service, and repository scope.
-- Conflict handling: define precedence and surface contradictory standards.
-- CI validation: prevent broken links, malformed metadata, unindexed
-  standards, stale ownership, and adapter drift.
+```bash
+godharness doctor
+godharness check
+```
 
-## Explicit Non-Goals for v1
+The adapters use `SessionStart` and `UserPromptSubmit` to supply context. File-path
+matching is available through the resolver; the hooks do not monitor every file edit.
 
-- No graphical interface, desktop application, or Obsidian integration.
-- No generic notes app or knowledge graph.
-- No vector search/RAG as the policy-selection mechanism.
-- No LLM-driven enforcement or opaque context selection.
-- No duplicate source-code linter; Godlint owns deterministic source and
-  workflow policy.
-- No automatic invention of engineering standards.
+## Example: one rule, only where it matters
 
-## Later Possibilities
+Imagine a repository with an invoice-specific rounding decision. Replace the generated
+`docs/godharness/example.md` with this illustrative standard:
 
-An Obsidian-like product experience could be valuable later for authoring,
-exploring relationships, ownership/review dates, contradictions, and context
-previews. It must remain a view over the Git-backed Markdown source of truth,
-not replace it.
+```markdown
+---
+id: invoice-rounding
+title: Invoice rounding
+keywords: [invoice, rounding]
+paths: [src/invoices/**]
+must-read: false
+supersedes: []
+relates-to: []
+---
 
-Future Godlint integration can map a finding to its relevant Godharness
-standard so developers receive both the deterministic violation and the
-decision rationale.
+## Rule
 
-## Risks
+Round invoice totals only once, after summing the line items.
 
-- A large default suite will become generic prompt noise and be ignored.
-- Simple keyword and glob matching can over-match or miss relevant context.
-- Injecting a rule does not prove an agent followed it.
-- Project-specific standards can conflict unless precedence and ownership are
-  explicit.
-- A UI too early would distract from the core resolution and validation loop.
+## Why
 
-## Open Decisions
+Rounding every line first can change the final total.
 
-- Adapter protocol and installation model for each supported agent.
-- The first Godlint-to-Godharness rationale-linking contract.
-- Conflict-reporting between two standards whose content disagrees (as opposed to resolution
-  order, which is decided — see below).
+## How to apply
 
-Decided since this section was first written, with the implementation in
-`crates/godharness-core`:
+Keep full precision until the invoice total is calculated.
+```
 
-- Standard frontmatter schema and selectors: `id`, `title`, `keywords`, `paths`, `must-read`,
-  `supersedes`, `relates-to`; word-boundary keyword matching; glob path matching.
-- Resolution precedence: a must-read standard always resolves regardless of prompt or changed
-  paths; `supersedes` suppresses the standard it names; `relates-to` surfaces a neighbor
-  alongside a match.
-- Extension model: a repository adds standards through the `standards` globs in
-  `godharness.yaml`. Overriding an existing standard means superseding it under a new id —
-  reusing an existing id is a duplicate-id error, not a silent override.
-- The minimal universal core every task receives: whichever standards are marked `must-read`.
+Validate the standard and inspect the resolver's output (`jq` filters only this custom
+rule so the built-in standards don't obscure the example):
 
+```bash
+godharness check
+godharness context --paths src/invoices/totals.ts | jq -r '.[] | select(.id == "invoice-rounding") | .rule'
+# Round invoice totals only once, after summing the line items.
+godharness context --paths src/accounts/profile.ts | jq -r '.[] | select(.id == "invoice-rounding") | .rule'
+# No invoice-rounding output for an unrelated path.
+```
+
+The same rule is selected for a prompt that mentions invoice rounding:
+
+```bash
+godharness context --prompt "Add invoice rounding" | jq -r '.[] | select(.id == "invoice-rounding") | .rule'
+# Round invoice totals only once, after summing the line items.
+```
+
+The commands above were exercised against published Godharness v0.1.13 in an isolated
+example repository. This is a context-selection example, not a claim of compliance.
+
+## More commands
+
+| Command | Purpose |
+| --- | --- |
+| `godharness check` | Validate the standard graph, document schema and adapter configuration. |
+| `godharness context --prompt "..."` | Resolve context for a task prompt as JSON. |
+| `godharness context --paths src/file.ts` | Resolve context for explicit repository-relative paths. |
+| `godharness context --base origin/main` | Resolve context for paths changed on a committed branch. |
+| `godharness doctor --require-adapter codex` | Check that the required agent adapter is configured. |
+| `godharness update` | Sync suite pins and adapter configuration to the installed version. |
+
+See [local development](docs/local-development.md#reviewing-a-branch) for how branch
+comparison handles renames, deletions, and shallow checkouts. For the adapter design and
+implemented versus proposed integrations, see [adapter architecture](docs/adapter-architecture.md).
+
+## Contribute
+
+Godharness is pre-alpha. Feedback from actual repositories helps shape it:
+
+- Try the quickstart and report standards that match too broadly or fail to match.
+- Propose a standard with the rule, rationale, and an example of how it applies.
+- Improve the CLI, tests, adapter integration, or documentation.
+
+Start with the [contributor guide](CONTRIBUTING.md) or [open an issue](https://github.com/tomerwave/godharness/issues).
+For security issues use [SECURITY.md](SECURITY.md), not a public issue.
+
+The original [product brief](docs/product-brief.md) is preserved as historical design context.
+
+## License
+
+[MIT](LICENSE)
